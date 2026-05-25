@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Katie Salas — Fitness Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --coral: #E8634A;
+    --coral-light: #fdf1ee;
+    --coral-mid: #f5c4b8;
+    --ink: #1a1a1a;
+    --ink-mid: #555;
+    --ink-light: #999;
+    --bg: #fafaf8;
+    --white: #ffffff;
+    --border: #e8e6e0;
+    --green: #2d7a5f;
+    --green-light: #edf6f1;
+    --amber: #c8860a;
+    --amber-light: #fdf6e3;
+    --blue: #3a6ea5;
+    --blue-light: #eef3fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .header-name span { color: var(--coral); font-style: italic; }
+  .header-nav { display: flex; gap: 32px; }
+  .header-nav a {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-mid);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .header-nav a:hover { color: var(--coral); }
+  .header-date { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--ink-light); }
+
+  /* HERO STATS ONLY */
+  .hero {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 48px;
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--ink-light);
+    margin-bottom: 20px;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+  }
+  .hero-stat {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 20px 18px;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .hero-stat:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+  .hero-stat::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--coral);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+  .hero-stat:hover::after { transform: scaleX(1); }
+  .hero-stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-light);
+    margin-bottom: 10px;
+  }
+  .hero-stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .hero-stat-sub { font-size: 12px; margin-top: 6px; }
+  .good { color: var(--green); font-weight: 500; }
+  .neutral { color: var(--ink-light); }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 48px; }
+  .section { padding: 48px 0; border-bottom: 1px solid var(--border); }
+  .section-header { margin-bottom: 28px; }
+  .section-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--ink-light);
+    margin-bottom: 6px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+  }
+
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+  }
+  .card-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-light);
+    margin-bottom: 16px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .col-span-2 { grid-column: span 2; }
+
+  /* SCORECARD */
+  .scorecard-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .score-item {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 16px;
+    text-align: center;
+  }
+  .score-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .score-label { font-size: 11px; color: var(--ink-light); margin-top: 6px; }
+  .score-item.on { background: var(--coral); border-color: var(--coral); }
+  .score-item.on .score-val,
+  .score-item.on .score-label { color: white; }
+  .score-nudge {
+    margin-top: 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--amber);
+    background: var(--amber-light);
+    padding: 10px 14px;
+    border-radius: 6px;
+    display: inline-block;
+  }
+
+  /* ZONES */
+  .zone-row { display: flex; align-items: center; gap: 12px; margin-bottom: 11px; }
+  .zone-name { font-family: 'DM Mono', monospace; font-size: 11px; width: 52px; color: var(--ink-mid); flex-shrink: 0; }
+  .zone-track { flex: 1; height: 7px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .zone-fill { height: 100%; border-radius: 4px; }
+  .zone-mins { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--ink-light); width: 48px; text-align: right; }
+
+  /* TREND ROWS */
+  .trend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .trend-row:last-child { border-bottom: none; }
+  .trend-label { font-size: 13px; color: var(--ink-mid); }
+  .trend-val { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; }
+  .trend-change { font-family: 'DM Mono', monospace; font-size: 11px; }
+  .t-down { color: var(--green); }
+  .t-up { color: var(--coral); }
+  .t-hold { color: var(--ink-light); }
+
+  /* PR ITEMS */
+  .pr-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .pr-item:last-child { margin-bottom: 0; }
+  .pr-name { font-size: 12px; color: var(--ink-mid); }
+  .pr-date { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--ink-light); margin-top: 2px; }
+  .pr-val { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--coral); }
+
+  /* RUN TABLE */
+  .run-table { width: 100%; border-collapse: collapse; }
+  .run-table th {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-light);
+    text-align: left;
+    padding: 0 0 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .run-table td {
+    padding: 9px 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink-mid);
+  }
+  .run-table td:first-child { color: var(--ink); font-weight: 500; }
+  .run-table td.ac { color: var(--green); font-family: 'DM Mono', monospace; font-weight: 500; }
+  .run-table tr:last-child td { border-bottom: none; }
+
+  /* GOAL CARDS */
+  .goal-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    border-top: 4px solid var(--coral);
+  }
+  .goal-card.green { border-top-color: var(--green); }
+  .goal-card.blue { border-top-color: var(--blue); }
+  .goal-card.amber { border-top-color: var(--amber); }
+  .goal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .goal-current {
+    font-family: 'DM Mono', monospace;
+    font-size: 28px;
+    font-weight: 500;
+    margin: 12px 0 4px;
+    color: var(--ink);
+  }
+  .goal-sub { font-size: 12px; color: var(--ink-mid); }
+  .goal-note {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .note-green { background: var(--green-light); color: var(--green); }
+  .note-blue { background: var(--blue-light); color: var(--blue); }
+  .note-amber { background: var(--amber-light); color: var(--amber); }
+  .note-coral { background: var(--coral-light); color: var(--coral); }
+
+  footer {
+    padding: 32px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+  }
+  .footer-left { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--ink-light); }
+  .footer-right { font-family: 'Playfair Display', serif; font-size: 13px; color: var(--ink-light); font-style: italic; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-stat { opacity: 0; animation: fadeUp 0.4s ease forwards; }
+  .hero-stat:nth-child(1) { animation-delay: 0.05s; }
+  .hero-stat:nth-child(2) { animation-delay: 0.10s; }
+  .hero-stat:nth-child(3) { animation-delay: 0.15s; }
+  .hero-stat:nth-child(4) { animation-delay: 0.20s; }
+  .hero-stat:nth-child(5) { animation-delay: 0.25s; }
+  .hero-stat:nth-child(6) { animation-delay: 0.30s; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-name">Alex <span>Rivera</span></div>
+  <nav class="header-nav">
+    <a href="#scorecard">This Week</a>
+    <a href="#otf">OTF</a>
+    <a href="#running">Running</a>
+    <a href="#body">Body Comp</a>
+    <a href="#goals">Goals</a>
+  </nav>
+  <div class="header-date">Updated May 2026</div>
+</header>
+
+<!-- HERO: STATS ONLY -->
+<div class="hero">
+  <div class="hero-eyebrow">Mar 2025 – May 2026 · New York, NY</div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-label">OTF classes</div>
+      <div class="hero-stat-val">150</div>
+      <div class="hero-stat-sub neutral">Mar 2025 – May 2026</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-label">Pace improvement</div>
+      <div class="hero-stat-val">−4:50</div>
+      <div class="hero-stat-sub good">↓ 18:31 → 13:41 /mi</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-label">Road runs</div>
+      <div class="hero-stat-val">86</div>
+      <div class="hero-stat-sub neutral">89.8 mi total</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-label">Walks logged</div>
+      <div class="hero-stat-val">58</div>
+      <div class="hero-stat-sub neutral">45.2 mi total</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-label">Weight lost</div>
+      <div class="hero-stat-val">−9.2</div>
+      <div class="hero-stat-sub good">↓ 172.0 → 162.8 lb</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-label">Muscle maintained</div>
+      <div class="hero-stat-val">106 lb</div>
+      <div class="hero-stat-sub good">↑ fat lost, muscle held</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- WEEKLY SCORECARD -->
+<div class="section" id="scorecard">
+  <div class="section-header">
+    <div class="section-eyebrow">Week of May 19–25, 2026</div>
+    <div class="section-title">This week</div>
+  </div>
+  <div class="scorecard-grid">
+    <div class="score-item on">
+      <div class="score-val">2</div>
+      <div class="score-label">OTF classes</div>
+    </div>
+    <div class="score-item">
+      <div class="score-val">752</div>
+      <div class="score-label">Calories burned</div>
+    </div>
+    <div class="score-item">
+      <div class="score-val">27</div>
+      <div class="score-label">Splat points</div>
+    </div>
+    <div class="score-item">
+      <div class="score-val">3.44</div>
+      <div class="score-label">Tread miles</div>
+    </div>
+    <div class="score-item">
+      <div class="score-val">183.9</div>
+      <div class="score-label">Last weigh-in (lb)</div>
+    </div>
+  </div>
+  <div class="score-nudge">Goal: 3 OTF classes/week — 1 more to hit your target this week</div>
+</div>
+
+<!-- OTF -->
+<div class="section" id="otf">
+  <div class="section-header">
+    <div class="section-eyebrow">OrangeTheory Fitness · Brooklyn-Bay Ridge</div>
+    <div class="section-title">OTF performance</div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-label">Avg treadmill pace by month (min/mile) — lower is faster</div>
+    <canvas id="paceChart" height="85"></canvas>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-label">Avg heart rate zones per class</div>
+      <div style="margin-top:8px;">
+        <div class="zone-row">
+          <div class="zone-name" style="color:#bbb">Gray</div>
+          <div class="zone-track"><div class="zone-fill" style="width:14%;background:#ccc;"></div></div>
+          <div class="zone-mins">6.5 min</div>
+        </div>
+        <div class="zone-row">
+          <div class="zone-name" style="color:#4b9eff">Blue</div>
+          <div class="zone-track"><div class="zone-fill" style="width:24%;background:#4b9eff;"></div></div>
+          <div class="zone-mins">11 min</div>
+        </div>
+        <div class="zone-row">
+          <div class="zone-name" style="color:#2d9e6e">Green</div>
+          <div class="zone-track"><div class="zone-fill" style="width:58%;background:#2d9e6e;"></div></div>
+          <div class="zone-mins">27 min</div>
+        </div>
+        <div class="zone-row">
+          <div class="zone-name" style="color:var(--coral)">Orange</div>
+          <div class="zone-track"><div class="zone-fill" style="width:20%;background:var(--coral);"></div></div>
+          <div class="zone-mins">9 min</div>
+        </div>
+        <div class="zone-row">
+          <div class="zone-name" style="color:#c0392b">Red</div>
+          <div class="zone-track"><div class="zone-fill" style="width:2%;background:#c0392b;"></div></div>
+          <div class="zone-mins">1 min</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Personal records</div>
+      <div class="pr-item">
+        <div><div class="pr-name">Fastest avg pace</div><div class="pr-date">Nov 8, 2025</div></div>
+        <div class="pr-val">13:48</div>
+      </div>
+      <div class="pr-item">
+        <div><div class="pr-name">Most splat points</div><div class="pr-date">Sep 28, 2025 · Dri-Tri</div></div>
+        <div class="pr-val">34 pts</div>
+      </div>
+      <div class="pr-item">
+        <div><div class="pr-name">Most tread miles</div><div class="pr-date">Nov 29, 2025</div></div>
+        <div class="pr-val">3.07 mi</div>
+      </div>
+      <div class="pr-item">
+        <div><div class="pr-name">Most calories</div><div class="pr-date">Oct 13, 2025</div></div>
+        <div class="pr-val">462 cal</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Classes per month</div>
+      <canvas id="monthChart" height="220"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- RUNNING -->
+<div class="section" id="running">
+  <div class="section-header">
+    <div class="section-eyebrow">Garmin Connect · 86 runs · 89.8 miles · 58 walks · 45.2 miles</div>
+    <div class="section-title">Running & walking</div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-label">Recent runs</div>
+      <table class="run-table">
+        <thead>
+          <tr><th>Date</th><th>Distance</th><th>Calories</th><th>Avg HR</th><th>Max HR</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>May 23</td><td class="ac">1.72 mi</td><td>335</td><td>130</td><td>161</td></tr>
+          <tr><td>May 21</td><td class="ac">2.03 mi</td><td>266</td><td>117</td><td>155</td></tr>
+          <tr><td>May 17</td><td class="ac">2.67 mi</td><td>424</td><td>143</td><td>171</td></tr>
+          <tr><td>May 15</td><td class="ac">2.75 mi</td><td>413</td><td>142</td><td>175</td></tr>
+          <tr><td>May 14</td><td class="ac">1.87 mi</td><td>329</td><td>145</td><td>165</td></tr>
+          <tr><td>May 9</td><td class="ac">3.01 mi</td><td>468</td><td>121</td><td>166</td></tr>
+          <tr><td>May 5</td><td class="ac">1.68 mi</td><td>247</td><td>138</td><td>167</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-label">Weekly running mileage (recent weeks)</div>
+      <canvas id="runChart" height="220"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- BODY COMP -->
+<div class="section" id="body">
+  <div class="section-header">
+    <div class="section-eyebrow">Arboleaf Smart Scale · 40 weigh-ins · Dec 2025 – May 2026</div>
+    <div class="section-title">Body composition</div>
+  </div>
+  <div class="grid-3">
+    <div class="card col-span-2">
+      <div class="card-label">Weight trend (lbs)</div>
+      <canvas id="weightChart" height="130"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-label">Latest · May 10, 2026</div>
+      <div class="trend-row">
+        <div class="trend-label">Weight</div>
+        <div style="text-align:right;">
+          <div class="trend-val">162.8 lb</div>
+          <div class="trend-change t-down">↓ 9.2 lb since Dec</div>
+        </div>
+      </div>
+      <div class="trend-row">
+        <div class="trend-label">Body fat</div>
+        <div style="text-align:right;">
+          <div class="trend-val">27.4%</div>
+          <div class="trend-change t-down">↓ 2.3% since Dec</div>
+        </div>
+      </div>
+      <div class="trend-row">
+        <div class="trend-label">Muscle mass</div>
+        <div style="text-align:right;">
+          <div class="trend-val">106.1 lb</div>
+          <div class="trend-change t-hold">→ maintained</div>
+        </div>
+      </div>
+      <div class="trend-row">
+        <div class="trend-label">Skeletal muscle</div>
+        <div style="text-align:right;">
+          <div class="trend-val">40.3%</div>
+          <div class="trend-change t-up">↑ 1.2% since Dec</div>
+        </div>
+      </div>
+      <div class="trend-row">
+        <div class="trend-label">BMI</div>
+        <div style="text-align:right;">
+          <div class="trend-val">24.7</div>
+          <div class="trend-change t-down">↓ 1.4 since Dec</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GOALS -->
+<div class="section" id="goals">
+  <div class="section-header">
+    <div class="section-eyebrow">Ongoing targets</div>
+    <div class="section-title">Goals</div>
+  </div>
+  <div class="grid-3" style="margin-bottom:16px;">
+    <div class="goal-card green">
+      <div class="goal-title">↑ Increase muscle mass</div>
+      <div class="goal-current">106.1 lb</div>
+      <div class="goal-sub">Current muscle mass · May 10</div>
+      <div class="goal-note note-green">✓ Maintained muscle while losing 9.2 lbs of fat — the best possible outcome. Keep lifting heavy.</div>
+    </div>
+    <div class="goal-card blue">
+      <div class="goal-title">↓ Reduce body weight</div>
+      <div class="goal-current">162.8 lb</div>
+      <div class="goal-sub">Down from 172.0 lb in December</div>
+      <div class="goal-note note-blue">Trending in the right direction. Weigh in weekly — Sunday morning, before eating, for consistency.</div>
+    </div>
+    <div class="goal-card coral" style="border-top-color:var(--coral)">
+      <div class="goal-title">↓ Run faster</div>
+      <div class="goal-current">13:41 /mi</div>
+      <div class="goal-sub">Best monthly avg · Dec 2025. Was 18:31 in Mar 2025.</div>
+      <div class="goal-note note-coral">4:50 faster in 9 months. Push pace on tread intervals — green zone isn't enough.</div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="goal-card amber">
+      <div class="goal-title">↑ Walk more</div>
+      <div class="goal-current">45.2 mi</div>
+      <div class="goal-sub">58 walks logged on Garmin so far</div>
+      <div class="goal-note note-amber">NYC is your gym. Every logged walk adds up — Garmin is already tracking them.</div>
+    </div>
+    <div class="goal-card" style="border-top-color:var(--border); background:var(--bg);">
+      <div class="goal-title" style="color:var(--ink-mid);">June strength challenge</div>
+      <div class="goal-current" style="font-size:20px;margin:10px 0 4px;">Baseline set</div>
+      <div class="goal-sub">Muscle: 106.1 lb · Body fat: 27.4% · Skeletal muscle: 40.3%</div>
+      <div class="goal-note" style="background:var(--border);color:var(--ink-mid);margin-top:14px;">Challenge starts June 1. Weigh in before and after to measure change.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end container -->
+
+<footer>
+  <div class="footer-left">Data: OTF emails · Garmin Connect · Arboleaf Scale · Built with Claude</div>
+  <div class="footer-right">your name here · 2026</div>
+</footer>
+
+<script>
+Chart.defaults.font.family = "'DM Mono', monospace";
+Chart.defaults.font.size = 10;
+Chart.defaults.color = '#999';
+const grid = '#e8e6e0';
+const coral = '#E8634A';
+
+new Chart(document.getElementById('paceChart'), {
+  type: 'line',
+  data: {
+    labels: ['Mar 25','Apr 25','May 25','Jun 25','Jul 25','Aug 25','Sep 25','Oct 25','Nov 25','Dec 25','Jan 26','Feb 26','Mar 26','Apr 26','May 26'],
+    datasets: [{
+      data: [18.52,17.2,16.1,17.0,17.2,16.7,16.5,15.8,14.6,14.4,15.1,15.3,15.8,15.2,14.9],
+      borderColor: coral,
+      backgroundColor: 'rgba(232,99,74,0.06)',
+      borderWidth: 2.5,
+      pointRadius: 4,
+      pointBackgroundColor: coral,
+      pointBorderColor: '#fff',
+      pointBorderWidth: 2,
+      fill: true,
+      tension: 0.35
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { reverse: true, grid: { color: grid }, ticks: { callback: v => v+':00' } },
+      x: { grid: { color: grid } }
+    }
+  }
+});
+
+new Chart(document.getElementById('monthChart'), {
+  type: 'bar',
+  data: {
+    labels: ['M','A','M','J','J','A','S','O','N','D','J','F','M','A','M'],
+    datasets: [{
+      data: [2,12,10,6,8,9,9,9,13,8,5,10,12,9,4],
+      backgroundColor: (ctx) => ctx.dataIndex >= 10 ? '#f5c4b8' : coral,
+      borderRadius: 3,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          title: (items) => {
+            const months = ['Mar 25','Apr 25','May 25','Jun 25','Jul 25','Aug 25','Sep 25','Oct 25','Nov 25','Dec 25','Jan 26','Feb 26','Mar 26','Apr 26','May 26'];
+            return months[items[0].dataIndex];
+          }
+        }
+      }
+    },
+    scales: {
+      y: { grid: { color: grid }, ticks: { stepSize: 3 } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('runChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Apr 14','Apr 21','Apr 28','May 5','May 12','May 19'],
+    datasets: [{
+      data: [2.8, 1.5, 3.2, 4.1, 6.8, 7.6],
+      backgroundColor: '#2d7a5f',
+      borderRadius: 4,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: grid }, ticks: { callback: v => v+' mi' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('weightChart'), {
+  type: 'line',
+  data: {
+    labels: ['Dec 25','Jan 19','Jan 30','Feb 6','Feb 12','Feb 22','Feb 28','Mar 6','Mar 12','Mar 15','Mar 27','Mar 29','Apr 2','Apr 17','Apr 21','May 5','May 10'],
+    datasets: [{
+      data: [172.0,167.3,168.1,169.8,168.1,166.2,164.9,164.8,166.1,167.8,166.0,166.9,165.8,165.8,163.9,165.3,162.8],
+      borderColor: '#3a6ea5',
+      backgroundColor: 'rgba(58,110,165,0.06)',
+      borderWidth: 2.5,
+      pointRadius: 3,
+      pointBackgroundColor: '#3a6ea5',
+      pointBorderColor: '#fff',
+      pointBorderWidth: 2,
+      fill: true,
+      tension: 0.3
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: grid }, min: 158, max: 176, ticks: { callback: v => v+' lb' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+</script>
+</body>
+</html>

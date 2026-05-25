@@ -1,0 +1,21 @@
+# OAuth credentials — never commit these
+credentials.json
+client_secret*.json
+token.json
+
+# Built output and personal data — local only
+katie-fitness-dashboard-built.html
+otf_data.csv
+Activities*.csv
+*.xlsx
+katie_fitness_summary.md
+
+# But do commit the sample data
+!sample_data/otf_data.csv
+!sample_data/Activities.csv
+
+# Don't commit sample_data overrides if you drop real files there
+sample_data/otf_data_real.csv
+
+# macOS
+.DS_Store
