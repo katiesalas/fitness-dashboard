@@ -1,58 +1,105 @@
-# Hi, I'm Katie Salas 👋
+# fitness-dashboard
 
-**Marketing analytics & AI | New York City**
+A personal fitness analytics pipeline that pulls workout data from Gmail, Garmin, and a smart scale, then builds a live HTML dashboard — no third-party app required.
 
-I'm a data analyst at Accenture specializing in digital experience analytics — turning messy web data into decisions that reach the C-suite. I work daily in SQL, BigQuery, and GA4, and I've cut analysis turnaround from days to hours using AI-powered workflows.
-
-Before data, I spent a decade managing restaurants and organizing labor — which means I know how to move fast, communicate clearly, and actually get things done.
+![Dashboard preview](https://img.shields.io/badge/stack-Python%20%7C%20Gmail%20API%20%7C%20Chart.js-informational?style=flat&color=E8634A)
 
 ---
 
-## What I'm building
+## What it does
 
-- **Personal analytics site** — workout data viz, interactive dashboards, maybe some games
-- **Anthropic Claude Enterprise certification** — studying agentic AI workflows
-- **SQL analytics library** — production-ready BigQuery patterns for GA4 and web analytics
+1. **`otf_gmail_pull.py`** — Authenticates with Gmail via OAuth and pulls OTbeatReport workout emails from OrangeTheory Fitness. Parses calories, splat points, heart rate, HR zone breakdown, and treadmill miles into a CSV.
 
----
+2. **`build_dashboard.py`** — Reads three data sources, computes summaries, and injects everything as JavaScript variables into the HTML template. Outputs a self-contained `katie-fitness-dashboard-built.html` you just open in a browser.
 
-## Skills
-
-**Analytics & data**
-
-![SQL](https://img.shields.io/badge/SQL-informational?style=flat&color=0F6E56)
-![BigQuery](https://img.shields.io/badge/BigQuery-informational?style=flat&color=0F6E56)
-![Tableau](https://img.shields.io/badge/Tableau-informational?style=flat&color=0F6E56)
-![GA4](https://img.shields.io/badge/GA4-informational?style=flat&color=0F6E56)
-![Python](https://img.shields.io/badge/Python-informational?style=flat&color=0F6E56)
-![Excel](https://img.shields.io/badge/Excel-informational?style=flat&color=0F6E56)
-
-**AI tools**
-
-![Claude](https://img.shields.io/badge/Claude-informational?style=flat&color=534AB7)
-![Claude Code](https://img.shields.io/badge/Claude_Code-informational?style=flat&color=534AB7)
-![Generative AI](https://img.shields.io/badge/Generative_AI-informational?style=flat&color=534AB7)
+3. **`katie-fitness-dashboard.html`** — The dashboard template. Charts powered by Chart.js, no server needed.
 
 ---
 
-## Featured projects
+## Data sources
 
-| Project | What it is |
-|---|---|
-| [sql-analytics-library](https://github.com/katiesalas/sql-analytics-library) | Production BigQuery SQL for GA4, funnels, session analysis |
-| [Light-Weight-Fine-Tuning](https://github.com/katiesalas/Light-Weight-Fine-Tuning-Project) | Udacity Generative AI nanodegree project |
-
----
-
-## Currently learning
-
-- Agentic AI workflows and automation
-- JavaScript for interactive data viz
-- Building things people actually want to use
+| Source | File | How to export |
+|---|---|---|
+| OTF workout emails | `otf_data.csv` (generated) | Run `otf_gmail_pull.py` |
+| Garmin Connect | `Activities.csv` | Garmin Connect → Activities → Export CSV |
+| Arboleaf smart scale | `Body Composition-*.xlsx` | Arboleaf app → Profile → Export Data |
 
 ---
 
-*Always open to interesting data & AI roles in NYC.*
+## Quickstart
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0072b1?style=flat&logo=linkedin)](https://linkedin.com/in/katiesalas)
+### 1. Install dependencies
 
+```bash
+pip install google-auth google-auth-oauthlib google-api-python-client beautifulsoup4 openpyxl
+```
+
+### 2. Set up Gmail API credentials
+
+- Go to [Google Cloud Console](https://console.cloud.google.com/) → APIs & Services → Credentials
+- Create an OAuth 2.0 Client ID (Desktop app)
+- Download the JSON and save it as `credentials.json` in this folder
+- Enable the Gmail API for your project
+
+### 3. Pull your OTF data
+
+```bash
+python3 otf_gmail_pull.py --since 2026-01-01 --dry-run   # preview first
+python3 otf_gmail_pull.py --since 2026-01-01              # save to otf_data.csv
+```
+
+A browser window will open for Gmail OAuth on first run. Token is saved locally as `token.json`.
+
+### 4. Export Garmin and Arboleaf data
+
+Drop `Activities.csv` and your Arboleaf `.xlsx` export into the same folder.
+
+### 5. Build the dashboard
+
+```bash
+python3 build_dashboard.py
+```
+
+Opens as: `open katie-fitness-dashboard-built.html`
+
+---
+
+## To update
+
+```bash
+python3 otf_gmail_pull.py --since YYYY-MM-DD
+python3 build_dashboard.py
+```
+
+Re-export Garmin and Arboleaf files when you want fresh data from those sources.
+
+---
+
+## Sample data
+
+`sample_data/` contains fictional but realistic CSVs so you can run the pipeline without your own exports. Copy them to the project root to test:
+
+```bash
+cp sample_data/otf_data.csv ./otf_data.csv
+cp sample_data/Activities.csv ./Activities.csv
+```
+
+---
+
+## What the dashboard shows
+
+- **Weekly scorecard** — classes, calories, splat points, treadmill miles, latest weight
+- **OTF performance** — monthly class counts, avg pace trend, HR zone breakdown, personal records
+- **Running & walking** — recent runs with pace, weekly mileage chart
+- **Body composition** — weight trend, body fat %, muscle mass, skeletal muscle %
+- **Goals** — progress tracking with context
+
+---
+
+## Security notes
+
+`credentials.json` and `token.json` are gitignored — never commit them. Your personal data CSVs and built HTML are also gitignored; only the template and scripts are tracked.
+
+---
+
+Built with Python + Claude Code · [katiesalas](https://github.com/katiesalas)
